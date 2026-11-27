@@ -22,8 +22,16 @@ The production build has passed. Final browser results are recorded in `verifica
 - The original Opus prose says four bathrooms while its summary says five. The template uses five. The source Ruby prose says two bathrooms while its summary says three; the template uses three.
 - The reference's separate property/team contact-banner copy names “Averna Homes”. The shared template banner uses the Properto residence copy to avoid mixed brands.
 - The reference supplies a shared floor-plan download; distinct plans were not invented.
-- AI Studio import, publication and live CRM delivery have not been performed.
+- AI Studio import succeeded in project `1795767160997938499`; the built preview was opened and inspected. Publication and live CRM delivery have not been performed.
 
 ## Asset provenance
 
 Images and floor-plan graphics originate from the public reference's `framerusercontent.com` asset URLs. Inter Tight was obtained from the Google Fonts URL used by the reference. They are stored locally, so normal rendering does not request Framer or Google Fonts. Source capture/download scripts are retained locally under `reference/tools/`; application code is written independently. Asset reuse rights are not established by downloading a public file.
+
+## Card, icon and GHL correction pass — 27 November 2026
+
+The Views image now uses the reference 500px crop with a 750px inner image. Gallery cards use the 4:5 ratio, reference spacing and 1.25-to-1 zoom. Spring parameters were extracted from the public reference module; exact frame-by-frame parity is still unverified. All nine amenity icons and four feature icons use the reference SVG geometry. The nine amenity geometries were also verified in the imported GHL HTML response.
+
+The independent production build passed. The GHL adapter passed TypeScript and the platform Cloudflare/Nitro build with `VIBE_SANDBOX=1`. GHL successfully built commit `12277d5` after two earlier starter dependency/type compatibility failures, which remain visible in its version history. The imported homepage and property page rendered in the GHL editor. HTTP responses for home, property, suites, team, contact, type system and the custom 404 contained the expected page content. These response checks are not a full mobile visual regression test.
+
+The editor's separate live development iframe briefly returned a Cloudflare 520 after updating the preview; the built preview subsequently served the imported pages. Live visual editing was not tested. The connected repository is `Camy8701/orange-york-react`, while `Camy8701/NEW.YORK.ORANGE` remains the independent template source.
