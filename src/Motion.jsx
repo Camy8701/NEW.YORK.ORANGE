@@ -13,36 +13,11 @@ export default function Motion() {
       { threshold: 0.08 },
     );
     document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
-    // The reference uses a critically damped spring: mass 1, stiffness 400, damping 40.
-    const zoomFrames = Array.from({ length: 61 }, (_, i) => {
-      const t = i / 60;
-      return {
-        transform: `scale(${1 + 0.25 * (1 + 20 * t) * Math.exp(-20 * t)})`,
-      };
-    });
-    const zoomObserver = new IntersectionObserver(
-      (entries) =>
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            if (!reduced)
-              entry.target
-                .querySelector("img")
-                .animate(zoomFrames, {
-                  duration: 1000,
-                  fill: "forwards",
-                  easing: "linear",
-                });
-            zoomObserver.unobserve(entry.target);
-          }
-        }),
-      { threshold: 0.01 },
-    );
-    document.querySelectorAll(".gallery .zoom-card").forEach((el, i) => {
-      if (i < 3) zoomObserver.observe(el);
-    });
-    let pending = false;
+    // Image scale is derived from the current viewport position on every frame.
+    // No filled animation or unobserved card can retain a completed zoom.
+    let frame = 0;
     function update() {
-      pending = false;
+      frame = 0;
       if (reduced) return;
       const track = document.querySelector(".gallery-scroll");
       if (track) {
@@ -50,17 +25,40 @@ export default function Motion() {
         const r = track.getBoundingClientRect();
         const progress = Math.max(
           0,
-          Math.min(1, -r.top / (r.height - innerHeight)),
+          Math.min(1, -r.top / Math.max(1, r.height - innerHeight)),
         );
-        const x = -progress * (gallery.scrollWidth - innerWidth);
+        const x = -progress * Math.max(0, gallery.scrollWidth - innerWidth);
         gallery.style.transform = `translateX(${x}px)`;
         gallery.style.setProperty("--gallery-x", `${x}px`);
-        gallery.querySelectorAll(".zoom-card img").forEach((img, i) => {
-          if (i >= 3) img.style.transform = `scale(${1.25 - 0.25 * progress})`;
+        gallery.querySelectorAll(".zoom-card").forEach((card) => {
+          const bounds = card.getBoundingClientRect();
+          const vertical = Math.max(
+            0,
+            Math.min(
+              1,
+              (innerHeight - bounds.top) / Math.max(1, innerHeight * 0.8),
+            ),
+          );
+          const horizontal = Math.max(
+            0,
+            Math.min(
+              1,
+              (innerWidth - bounds.left) /
+                Math.max(1, Math.min(bounds.width, innerWidth)),
+            ),
+          );
+          const entered = Math.min(vertical, horizontal);
+          card.querySelector("img").style.transform =
+            `scale(${1.25 - 0.25 * entered})`;
         });
       }
       document.querySelectorAll(".view-image").forEach((el) => {
         const r = el.getBoundingClientRect();
+        const progress = Math.max(
+          0,
+          Math.min(1, (innerHeight - r.top) / (innerHeight + r.height)),
+        );
+        el.style.setProperty("--view-zoom", `${1.15 - 0.15 * progress}`);
         el.style.setProperty(
           "--view-shift",
           `${-Math.max(0, Math.min(250, -r.top * 0.11))}px`,
@@ -76,17 +74,16 @@ export default function Motion() {
       });
     }
     function scroll() {
-      if (!pending) {
-        pending = true;
-        requestAnimationFrame(update);
-      }
+      if (!frame) frame = requestAnimationFrame(update);
     }
     addEventListener("scroll", scroll, { passive: true });
+    addEventListener("resize", scroll);
     update();
     return () => {
       observer.disconnect();
-      zoomObserver.disconnect();
+      if (frame) cancelAnimationFrame(frame);
       removeEventListener("scroll", scroll);
+      removeEventListener("resize", scroll);
     };
   }, []);
   return null;

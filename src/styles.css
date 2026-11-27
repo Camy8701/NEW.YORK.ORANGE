@@ -1888,7 +1888,8 @@ p {
   position: absolute;
   inset: 0 0 auto;
   height: 750px;
-  transform: translateY(var(--view-shift, 0px));
+  transform: translateY(var(--view-shift, 0px)) scale(var(--view-zoom, 1));
+  transform-origin: center top;
   animation: none;
   will-change: transform;
 }
