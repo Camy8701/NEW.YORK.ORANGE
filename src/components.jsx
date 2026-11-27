@@ -130,10 +130,16 @@ export function Navigation({
 export function Hero({ title, page, home = false }) {
   const titleRef = useRef(null);
   useLayoutEffect(() => {
+    const el = titleRef.current;
+    const heading = el?.parentElement;
+    if (!el || !heading) return;
+    let cancelled = false;
+    let fontReady = false;
+    heading.removeAttribute("data-fitted");
     const fit = () => {
-      const el = titleRef.current;
-      if (!el) return;
-      const mobile = innerWidth <= 600;
+      if (cancelled || !fontReady) return;
+      const containerWidth = heading.clientWidth;
+      const mobile = containerWidth <= 600;
       const margin = home
         ? mobile
           ? 40
@@ -141,17 +147,31 @@ export function Hero({ title, page, home = false }) {
         : page === "about-the-property"
           ? 40
           : 20;
-      const target = innerWidth - margin;
+      const target = Math.max(1, containerWidth - margin);
       el.style.fontSize = "100px";
       for (let i = 0; i < 3; i++) {
         const width = el.getBoundingClientRect().width;
+        if (!width) return;
         el.style.fontSize =
           (parseFloat(el.style.fontSize) * target) / width + "px";
       }
+      heading.setAttribute("data-fitted", "true");
     };
-    document.fonts.ready.then(fit);
-    addEventListener("resize", fit);
-    return () => removeEventListener("resize", fit);
+    const reveal = () => {
+      if (cancelled) return;
+      fontReady = true;
+      fit();
+    };
+    const font = '400 100px "Inter Tight"';
+    if (document.fonts.check(font, title)) reveal();
+    else document.fonts.load(font, title).then(reveal, reveal);
+    const observer = new ResizeObserver(fit);
+    observer.observe(heading);
+    return () => {
+      cancelled = true;
+      observer.disconnect();
+      heading.removeAttribute("data-fitted");
+    };
   }, [title, home, page]);
   return (
     <header

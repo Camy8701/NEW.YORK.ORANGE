@@ -195,7 +195,14 @@ textarea:focus-visible,
   font-size: 19.3vw;
   letter-spacing: -0.05em;
   z-index: 2;
+  visibility: hidden;
+}
+.hero h1[data-fitted="true"] {
+  visibility: visible;
   animation: hero-title 1.15s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.hero h1 > span {
+  flex: none;
 }
 .home-hero .liberty {
   position: absolute;
