@@ -88,7 +88,7 @@ export function Property() {
           ))}
         </div>
         <div className="view-content">
-          <div className="picture">
+          <div className="picture view-image zoom-card">
             <img
               key={view}
               src={
@@ -109,7 +109,12 @@ export function Property() {
         <div className="gallery-sticky">
           <div className="gallery" aria-label="Property gallery" tabIndex="0">
             {[7, 8, 9, 10, 11, 12].map((i) => (
-              <Picture page="about-the-property" index={i} key={i} />
+              <Picture
+                page="about-the-property"
+                index={i}
+                key={i}
+                className="zoom-card"
+              />
             ))}
           </div>
         </div>

@@ -1,13 +1,7 @@
 import React, { useState } from "react";
 import content from "../content.json";
 import { suites, amenities } from "../config";
-import {
-  Picture,
-  Hero,
-  ContactBanner,
-  FeatureIcon,
-  Stats,
-} from "../components";
+import { Picture, Hero, ContactBanner, Icon, Stats } from "../components";
 import { suiteDescription, benefits } from "../suite-data";
 export function SuiteDetails({ suite, i }) {
   return (
@@ -33,7 +27,7 @@ export function SuiteDetails({ suite, i }) {
             <div>
               {amenities.map((n, i) => (
                 <span key={n}>
-                  <FeatureIcon index={i % 4} />
+                  <Icon name={n} />
                   {n}
                 </span>
               ))}

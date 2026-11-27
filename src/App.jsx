@@ -7,8 +7,8 @@ import { Suites } from "./pages/Suites";
 import { Team } from "./pages/Team";
 import { Contact } from "./pages/Contact";
 import { TypeSystem, NotFound } from "./pages/Utility";
-export default function App() {
-  const path = location.pathname.replace(/\/$/, "") || "/";
+export default function App({ pathname = globalThis.location?.pathname || "/" }) {
+  const path = pathname.replace(/\/$/, "") || "/";
   const routes = {
     "/": Home,
     "/about-the-property": Property,
@@ -20,7 +20,7 @@ export default function App() {
   const Page = routes[path] || NotFound;
   return (
     <>
-      <Navigation />
+      <Navigation pathname={path} />
       <main>
         <Page />
       </main>

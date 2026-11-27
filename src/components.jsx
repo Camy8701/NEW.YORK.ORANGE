@@ -1,3 +1,4 @@
+import iconPaths from "./icon-paths.json";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import content from "./content.json";
 import { site } from "./config";
@@ -40,12 +41,12 @@ export function Paragraphs({ items }) {
   return items.map((t, i) => <p key={i}>{t}</p>);
 }
 
-export function Navigation() {
+export function Navigation({ pathname = globalThis.location?.pathname || "/" }) {
   const [open, setOpen] = useState(false);
-  const [visible, setVisible] = useState(location.pathname !== "/");
+  const [visible, setVisible] = useState(pathname !== "/");
   const ref = useRef(null);
   useEffect(() => {
-    const change = () => setVisible(location.pathname !== "/" || scrollY > 100);
+    const change = () => setVisible(pathname !== "/" || scrollY > 100);
     addEventListener("scroll", change, { passive: true });
     const close = (e) => {
       if (e.key === "Escape") setOpen(false);
@@ -55,7 +56,7 @@ export function Navigation() {
       removeEventListener("scroll", change);
       removeEventListener("keydown", close);
     };
-  }, []);
+  }, [pathname]);
   useEffect(() => {
     if (open) ref.current?.querySelector("a")?.focus();
   }, [open]);
@@ -230,36 +231,35 @@ export function ContactBanner() {
   );
 }
 
-export function FeatureIcon({ index }) {
+export function Icon({ name, className = "" }) {
   return (
     <svg
-      viewBox="0 0 40 40"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
+      className={className}
+      viewBox="0 0 256 256"
+      fill="currentColor"
       aria-hidden="true"
+      focusable="false"
     >
-      {index === 0 ? (
-        <>
-          <path d="M4 14h22c10 0 8-12 1-10M4 20h29c8 0 6 10 0 8M10 27h9c8 0 7 10 1 8" />
-        </>
-      ) : index === 1 ? (
-        <>
-          <path d="M9 4v12m5-12v12M4 4v12q5 10 10 0M9 22v15M29 4q-9 11-4 19h6V4m0 19v14" />
-        </>
-      ) : index === 2 ? (
-        <>
-          <path d="M7 32Q-1 8 34 4q4 31-22 28M4 37 30 9" />
-        </>
-      ) : (
-        <>
-          <path d="m7 15 4 22h18l4-22ZM7 15q-7-8 4-9 5-9 11-1 12-6 12 6l-1 4M17 17v17m8-17v17" />
-        </>
-      )}
+      {iconPaths[name].map((d, i) => (
+        <path key={i} d={d} />
+      ))}
     </svg>
   );
 }
-
+export function FeatureIcon({ index }) {
+  return (
+    <Icon
+      name={
+        [
+          "Floor-to-ceiling",
+          "State-of-the-art kitchens",
+          "Spa like bathrooms",
+          "Private cinema",
+        ][index]
+      }
+    />
+  );
+}
 export function Stats({ suite }) {
   return (
     <div className="stats">

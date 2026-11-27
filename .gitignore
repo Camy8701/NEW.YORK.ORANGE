@@ -2,6 +2,7 @@ node_modules/
 dist/
 reference/
 verification/
+ghl-workspace/
 .DS_Store
 .env*
 !.env.example
