@@ -7,7 +7,9 @@ import { Suites } from "./pages/Suites";
 import { Team } from "./pages/Team";
 import { Contact } from "./pages/Contact";
 import { TypeSystem, NotFound } from "./pages/Utility";
-export default function App({ pathname = globalThis.location?.pathname || "/" }) {
+export default function App({
+  pathname = globalThis.location?.pathname || "/",
+}) {
   const path = pathname.replace(/\/$/, "") || "/";
   const routes = {
     "/": Home,
@@ -16,7 +18,13 @@ export default function App({ pathname = globalThis.location?.pathname || "/" })
     "/team": Team,
     "/contact": Contact,
   };
-  if (path === "/type-system") return <TypeSystem />;
+  if (path === "/type-system")
+    return (
+      <>
+        <Navigation pathname={path} />
+        <TypeSystem />
+      </>
+    );
   const Page = routes[path] || NotFound;
   return (
     <>

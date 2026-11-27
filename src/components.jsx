@@ -41,60 +41,87 @@ export function Paragraphs({ items }) {
   return items.map((t, i) => <p key={i}>{t}</p>);
 }
 
-export function Navigation({ pathname = globalThis.location?.pathname || "/" }) {
+export function Navigation({
+  pathname = globalThis.location?.pathname || "/",
+}) {
   const [open, setOpen] = useState(false);
-  const [visible, setVisible] = useState(pathname !== "/");
-  const ref = useRef(null);
+  const [visible, setVisible] = useState(true);
+  const toggleRef = useRef(null);
+  const navRef = useRef(null);
   useEffect(() => {
-    const change = () => setVisible(pathname !== "/" || scrollY > 100);
-    addEventListener("scroll", change, { passive: true });
-    const close = (e) => {
-      if (e.key === "Escape") setOpen(false);
+    let previous = Math.max(0, window.scrollY);
+    const onScroll = () => {
+      const current = Math.max(0, window.scrollY);
+      if (Math.abs(current - previous) < 8 && current > 48) return;
+      setVisible(current < 48 || current < previous);
+      previous = current;
     };
-    addEventListener("keydown", close);
+    const onKeyDown = (event) => {
+      if (event.key === "Escape" && open) {
+        setOpen(false);
+        toggleRef.current?.focus();
+      }
+    };
+    const onOutsideClick = (event) => {
+      if (!navRef.current?.contains(event.target)) setOpen(false);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("pointerdown", onOutsideClick);
     return () => {
-      removeEventListener("scroll", change);
-      removeEventListener("keydown", close);
+      window.removeEventListener("scroll", onScroll);
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("pointerdown", onOutsideClick);
     };
-  }, [pathname]);
-  useEffect(() => {
-    if (open) ref.current?.querySelector("a")?.focus();
-  }, [open]);
+  }, [open, pathname]);
   return (
     <nav
-      className={`floating-nav ${visible ? "visible" : ""} ${open ? "open" : ""}`}
+      ref={navRef}
+      className={`site-navigation ${visible || open ? "is-visible" : ""} ${open ? "is-open" : ""}`}
       aria-label="Main navigation"
     >
-      <div
-        ref={ref}
-        id="navigation-links"
-        className="nav-links"
-        inert={!open ? true : undefined}
+      <a
+        className="site-navigation-brand"
+        href="/"
+        aria-label={`${site.name} home`}
       >
-        {site.nav.map(([name, url], i) => (
+        {site.name}
+      </a>
+      <a
+        className="site-navigation-mobile-home"
+        href="/"
+        aria-current={pathname === "/" ? "page" : undefined}
+      >
+        Home
+      </a>
+      <button
+        ref={toggleRef}
+        className="site-navigation-toggle"
+        aria-expanded={open}
+        aria-controls="site-navigation-links"
+        onClick={() => setOpen(!open)}
+      >
+        {open ? "Close" : "Menu"}
+        <span aria-hidden="true">
+          <i />
+          <i />
+        </span>
+      </button>
+      <div className="site-navigation-links" id="site-navigation-links">
+        {site.nav.map(([name, url]) => (
           <a
             key={url}
             href={url}
-            style={{
-              backgroundImage: `linear-gradient(transparent, #000b),url(${content[["home", "about-the-property", "suite-types", "team", "contact"][i]].images[0].src})`,
-            }}
+            aria-current={pathname === url ? "page" : undefined}
+            onClick={() => setOpen(false)}
           >
-            <span>{i === 1 ? "Property" : name}</span>
+            {url === "/about-the-property"
+              ? "Property"
+              : url === "/suite-types"
+                ? "Suites"
+                : name}
           </a>
         ))}
-      </div>
-      <div className="nav-bar">
-        <a href="/">{site.name}</a>
-        <button
-          aria-label={open ? "Close menu" : "Open menu"}
-          aria-expanded={open}
-          aria-controls="navigation-links"
-          onClick={() => setOpen(!open)}
-          className="menu-toggle"
-        >
-          <i />
-          <i />
-        </button>
       </div>
     </nav>
   );
