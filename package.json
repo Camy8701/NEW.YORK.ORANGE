@@ -1,0 +1,31 @@
+{
+  "name": "new.york.orange",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "check": "node scripts/check.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Camy8701/NEW.YORK.ORANGE.git"
+  },
+  "keywords": [],
+  "author": "",
+  "bugs": {
+    "url": "https://github.com/Camy8701/NEW.YORK.ORANGE/issues"
+  },
+  "homepage": "https://github.com/Camy8701/NEW.YORK.ORANGE#readme",
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vite": "^8.4.0"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^25.19.0"
+  },
+  "type": "module",
+  "private": true
+}
